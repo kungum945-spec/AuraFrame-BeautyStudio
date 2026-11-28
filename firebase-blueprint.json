@@ -1,0 +1,229 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated creator workspace preferences and persisted APL pass code.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the creator."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Creator display name from Google Sign-in."
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Creator avatar URL from Google Sign-in."
+        },
+        "aplCode": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Persisted free APL pass code for creator workflow."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["uid", "displayName", "aplCode", "createdAt", "updatedAt"]
+    },
+    "StudioProject": {
+      "title": "StudioProject",
+      "description": "Saved Skincare & Beauty creator studio project metadata, verified store product info, scripts, and post copy (without binary image blobs).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the project owner."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Display title of the saved skincare project."
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["TikTok Shop & Shopee", "TikTok Shop", "Shopee"],
+          "maxLength": 40,
+          "description": "Target marketplace platform."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["9:16", "1:1", "16:9"],
+          "maxLength": 10,
+          "description": "Video aspect ratio."
+        },
+        "resolution": {
+          "type": "string",
+          "enum": ["720p", "1080p"],
+          "maxLength": 10,
+          "description": "Target video resolution."
+        },
+        "durationSec": {
+          "type": "number",
+          "description": "Clip duration in seconds (10 or 20)."
+        },
+        "clipStyle": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Selected clip style (UGC, Minimalist, Warehouse/Factory, etc.)."
+        },
+        "demoStyle": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Product demonstration format."
+        },
+        "asmrMode": {
+          "type": "boolean",
+          "description": "Whether ASMR silent/foley mode is active."
+        },
+        "productUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Source product URL from TikTok Shop, Shopee, or brand site."
+        },
+        "productName": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Official product name."
+        },
+        "brandName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Official brand name."
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Skincare or beauty product category."
+        },
+        "sizeVolume": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Volume or net weight."
+        },
+        "verifiedHighlights": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "Store-verified product benefits and highlights."
+        },
+        "ingredientsOrTexture": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Texture and ingredient details."
+        },
+        "howToUse": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Usage directions."
+        },
+        "storePrice": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Store price if provided."
+        },
+        "storePromo": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Store promotion if provided."
+        },
+        "presenterPrompt": {
+          "type": "string",
+          "maxLength": 3000,
+          "description": "Edited AI presenter prompt."
+        },
+        "hook3Sec": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "3-second video hook."
+        },
+        "tiktokCaption": {
+          "type": "string",
+          "maxLength": 1200,
+          "description": "TikTok Shop caption."
+        },
+        "shopeeCaption": {
+          "type": "string",
+          "maxLength": 1500,
+          "description": "Shopee caption."
+        },
+        "heroHeadline": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "2-3 word minimalist hero card highlight."
+        },
+        "demoHeadline": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Product demonstration card headline."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "platform",
+        "aspectRatio",
+        "resolution",
+        "durationSec",
+        "clipStyle",
+        "demoStyle",
+        "asmrMode",
+        "productUrl",
+        "productName",
+        "brandName",
+        "category",
+        "sizeVolume",
+        "verifiedHighlights",
+        "ingredientsOrTexture",
+        "howToUse",
+        "storePrice",
+        "storePromo",
+        "presenterPrompt",
+        "hook3Sec",
+        "tiktokCaption",
+        "shopeeCaption",
+        "heroHeadline",
+        "demoHeadline",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private creator profile document isolated strictly to the signed-in owner."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/StudioProject" },
+      "description": "Saved skincare & beauty creator studio projects scoped strictly to ownerId."
+    }
+  }
+}

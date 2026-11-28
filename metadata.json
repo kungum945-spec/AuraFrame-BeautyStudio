@@ -1,0 +1,6 @@
+{
+  "name": "AuraFrame Beauty Studio",
+  "description": "สตูดิโอสร้างคอนเทนต์สกินแคร์และความงามสำหรับ TikTok Shop & Shopee ครบวงจร ตั้งแต่วิเคราะห์สินค้า 6 มุม พรีเซนเตอร์ AI สคริปต์ 10 วิ ASMR ภาพโพสต์ และตรวจความตรงปกวิดีโอ 720p+",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
