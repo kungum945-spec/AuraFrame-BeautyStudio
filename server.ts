@@ -127,9 +127,11 @@ app.post('/api/analyze-product', async (req, res) => {
       if (part) imageParts.push(part);
     }
 
-    const rawUrl = (storeInfo.productUrl || '').trim();
+    const rawInputUrl = (storeInfo.productUrl || '').trim();
+    const extractedUrlMatch = rawInputUrl.match(/https?:\/\/[^\s"'<>()[\]]+/i);
+    const rawUrl = extractedUrlMatch ? extractedUrlMatch[0].replace(/[.,;!?]+$/, '') : '';
     let urlContextSummary = '';
-    if (/^https?:\/\/\S+$/i.test(rawUrl)) {
+    if (rawUrl) {
       try {
         const urlRes = await callWithRetry(() =>
           ai.models.generateContent({
@@ -406,6 +408,32 @@ app.post('/api/verify-video', async (req, res) => {
     res.status(500).json({ ok: false, error: message });
   }
 });
+
+app.all('/api/*', (_req, res) => {
+  res.status(404).json({ ok: false, error: 'ไม่พบ API ปลายทางที่เรียกใช้งาน' });
+});
+
+app.use(
+  (
+    err: unknown,
+    req: express.Request,
+    res: express.Response,
+    next: express.NextFunction
+  ) => {
+    if (!req.path.startsWith('/api/')) {
+      return next(err);
+    }
+    const status =
+      typeof (err as { status?: number })?.status === 'number'
+        ? (err as { status: number }).status
+        : 500;
+    const message =
+      status === 413
+        ? 'ขนาดไฟล์รูปภาพหรือวิดีโอรวมกันใหญ่เกินขีดจำกัด (30MB) กรุณาลดจำนวนรูปหรือเลือกไฟล์ขนาดเล็กลง'
+        : formatGeminiError(err, 'เกิดข้อผิดพลาดบนเซิร์ฟเวอร์');
+    res.status(status).json({ ok: false, error: message });
+  }
+);
 
 async function startServer() {
   if (process.env.NODE_ENV !== 'production') {

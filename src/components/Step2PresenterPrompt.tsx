@@ -10,6 +10,7 @@ import {
   buildDefaultPresenterPrompt,
   PRESENTER_SKIN_TRAITS,
 } from '../utils/studioLogic';
+import { postJsonApi } from '../utils/apiClient';
 import { CopyButton } from './CopyButton';
 
 const FEMALE_PRESENTER_REF = '/src/assets/images/presenter_female_20_1795792601898.jpg';
@@ -69,10 +70,9 @@ export function Step2PresenterPrompt({
     setIsRefining(true);
     setRefineError(null);
     try {
-      const res = await fetch('/api/regenerate-presenter', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const json = await postJsonApi(
+        '/api/regenerate-presenter',
+        {
           gender: config.gender,
           age: config.age,
           skinTraits: config.skinTraits,
@@ -80,15 +80,12 @@ export function Step2PresenterPrompt({
           extraNotes: config.extraNotes,
           analysisSummary: analysis?.verifiedSummary || analysis?.shapeDescription || '',
           productName: storeInfo.productName,
-        }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.ok) {
-        throw new Error(json.error || 'ไม่สามารถสร้าง Prompt พรีเซนเตอร์ด้วย AI ได้');
-      }
+        },
+        'ไม่สามารถสร้าง Prompt พรีเซนเตอร์ด้วย AI ได้'
+      );
       onChangeConfig({
         ...config,
-        promptText: json.promptText,
+        promptText: json.promptText || config.promptText,
       });
     } catch (err) {
       setRefineError(err instanceof Error ? err.message : 'เกิดข้อผิดพลาด');

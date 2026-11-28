@@ -46,7 +46,40 @@ interface Step1Props {
   isAnalyzing: boolean;
   analyzeError: string | null;
   onAnalyzeProduct: () => void;
+  onUseOfflineDraft?: () => void;
   onNextStep: () => void;
+}
+
+async function readAndOptimizeImageFile(file: File): Promise<string> {
+  const rawDataUrl = await new Promise<string>((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.readAsDataURL(file);
+  });
+  if (!rawDataUrl || file.size <= 900 * 1024) {
+    return rawDataUrl;
+  }
+  return await new Promise<string>((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 1440;
+      const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+      const w = Math.max(1, Math.round((img.width || maxDim) * scale));
+      const h = Math.max(1, Math.round((img.height || maxDim) * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(rawDataUrl);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, w, h);
+      resolve(canvas.toDataURL('image/jpeg', 0.85));
+    };
+    img.onerror = () => resolve(rawDataUrl);
+    img.src = rawDataUrl;
+  });
 }
 
 export function Step1SetupAndAnalyze({
@@ -66,6 +99,7 @@ export function Step1SetupAndAnalyze({
   isAnalyzing,
   analyzeError,
   onAnalyzeProduct,
+  onUseOfflineDraft,
   onNextStep,
 }: Step1Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -88,17 +122,13 @@ export function Step1SetupAndAnalyze({
     const loaded: ProductImageItem[] = [];
     for (const file of selected) {
       if (!file.type.startsWith('image/')) continue;
-      const dataUrl = await new Promise<string>((resolve) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ''));
-        reader.readAsDataURL(file);
-      });
+      const dataUrl = await readAndOptimizeImageFile(file);
       if (dataUrl) {
         loaded.push({
           id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
           name: file.name,
           dataUrl,
-          mimeType: file.type || 'image/jpeg',
+          mimeType: dataUrl.startsWith('data:image/jpeg') ? 'image/jpeg' : (file.type || 'image/jpeg'),
         });
       }
     }
@@ -361,7 +391,7 @@ export function Step1SetupAndAnalyze({
               </label>
               <input
                 id="product-url-input"
-                type="url"
+                type="text"
                 value={storeInfo.productUrl}
                 onChange={(e) =>
                   onChangeStoreInfo({ ...storeInfo, productUrl: e.target.value })
@@ -626,10 +656,23 @@ export function Step1SetupAndAnalyze({
             {analyzeError && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800"
+                className="flex flex-col gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800"
               >
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{analyzeError}</span>
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{analyzeError}</span>
+                </div>
+                {onUseOfflineDraft && (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={onUseOfflineDraft}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white border border-red-200 text-red-900 font-medium hover:bg-red-100/60 transition-colors"
+                    >
+                      สร้างบทและ Prompt ร่างจากข้อมูลร้านทันที (ไม่ใช้เซิร์ฟเวอร์ AI)
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </section>

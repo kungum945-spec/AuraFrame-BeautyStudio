@@ -709,3 +709,14 @@ export function loadAplCodeFromStorage(
     return { code: DEFAULT_FREE_APL_CODE, savedPermanently: false, savedAt: null };
   }
 }
+
+export function extractProductUrl(rawInput: string): string {
+  const trimmed = (rawInput || '').trim();
+  if (!trimmed) return '';
+  const match = trimmed.match(/https?:\/\/[^\s"'<>()[\]]+/i);
+  if (match) {
+    return match[0].replace(/[.,;!?]+$/, '');
+  }
+  return trimmed;
+}
+

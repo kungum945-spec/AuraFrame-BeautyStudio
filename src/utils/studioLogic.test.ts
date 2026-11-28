@@ -12,6 +12,7 @@ import {
   condenseToShortHighlight,
   enforceSpeechTimeBudget,
   estimateThaiSpeechSeconds,
+  extractProductUrl,
   getClipStyleVisualDirection,
   getRealUsageActionForDemoStyle,
   getSceneCountForDuration,
@@ -178,4 +179,16 @@ test('APL code persistence saves once and reloads cleanly', () => {
   const loaded = loadAplCodeFromStorage(mockStorage);
   assert.equal(loaded.code, 'APL-MY-SHOP-99');
   assert.equal(loaded.savedPermanently, true);
+});
+
+test('extractProductUrl extracts clean URL from Shopee/TikTok share text', () => {
+  assert.equal(
+    extractProductUrl('ดูสินค้าใน Shopee เลย https://th.shp.ee/abc123! รีบกดนะ'),
+    'https://th.shp.ee/abc123'
+  );
+  assert.equal(
+    extractProductUrl('  https://vt.tiktok.com/ZSN123456/  '),
+    'https://vt.tiktok.com/ZSN123456/'
+  );
+  assert.equal(extractProductUrl('   '), '');
 });

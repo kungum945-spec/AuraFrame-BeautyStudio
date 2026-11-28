@@ -20,6 +20,7 @@ import {
   createDemoTestVideoFile,
   extractVideoMetadataAndFrames,
 } from '../utils/videoFrameExtractor';
+import { postJsonApi } from '../utils/apiClient';
 import { CopyButton } from './CopyButton';
 
 interface Step7Props {
@@ -73,22 +74,18 @@ export function Step7VideoVerify({
         resPassed: resCheck.passed,
       });
 
-      const response = await fetch('/api/verify-video', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const json = await postJsonApi<Record<string, any>>(
+        '/api/verify-video',
+        {
           videoFrames: info.frames,
           referenceImages: images.map((i) => ({ dataUrl: i.dataUrl })),
           videoWidth: info.width,
           videoHeight: info.height,
           videoDurationSec: info.durationSec,
           storeInfo,
-        }),
-      });
-      const json = await response.json();
-      if (!response.ok || !json.ok) {
-        throw new Error(json.error || 'ไม่สามารถตรวจสอบคลิปวิดีโอด้วย AI ได้');
-      }
+        },
+        'ไม่สามารถตรวจสอบคลิปวิดีโอด้วย AI ได้'
+      );
 
       const aiDimensions = (json.data?.dimensions || []) as VerificationDimensionResult[];
       const normalizedDimensions: VerificationDimensionResult[] = [

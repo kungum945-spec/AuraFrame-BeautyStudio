@@ -35,11 +35,15 @@ export function CopyButton({
     if (!success) {
       const textarea = document.createElement('textarea');
       textarea.value = text;
+      textarea.setAttribute('readonly', '');
       textarea.style.position = 'fixed';
-      textarea.style.left = '-9999px';
+      textarea.style.top = '0';
+      textarea.style.left = '0';
+      textarea.style.opacity = '0';
       document.body.appendChild(textarea);
       textarea.focus();
       textarea.select();
+      textarea.setSelectionRange(0, text.length);
       try {
         success = document.execCommand('copy');
       } catch {

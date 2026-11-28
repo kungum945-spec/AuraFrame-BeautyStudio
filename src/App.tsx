@@ -46,6 +46,7 @@ import {
   saveAplCodeToStorage,
   validateCompliance,
 } from './utils/studioLogic';
+import { postJsonApi } from './utils/apiClient';
 
 const DEMO_IMAGES: ProductImageItem[] = [
   {
@@ -264,22 +265,18 @@ export default function App() {
     setIsAnalyzing(true);
     setAnalyzeError(null);
     try {
-      const response = await fetch('/api/analyze-product', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const json = await postJsonApi<Record<string, any>>(
+        '/api/analyze-product',
+        {
           images: images.map((i) => ({ dataUrl: i.dataUrl, name: i.name })),
           storeInfo,
           settings,
           aplCode: aplState.code,
-        }),
-      });
-      const json = await response.json();
-      if (!response.ok || !json.ok) {
-        throw new Error(json.error || 'ไม่สามารถวิเคราะห์รูปสินค้าได้');
-      }
+        },
+        'ไม่สามารถวิเคราะห์รูปสินค้าได้'
+      );
 
-      const raw = json.data || {};
+      const raw = (json.data || {}) as Record<string, any>;
       const extracted = raw.extractedStoreFields || {};
       const mergedStoreInfo: StoreProductInfo = {
         ...storeInfo,
@@ -431,6 +428,32 @@ export default function App() {
     } finally {
       setIsAnalyzing(false);
     }
+  };
+
+  const handleUseLocalDraftFallback = () => {
+    const localAnalysis: ProductAnalysisResult = {
+      shapeDescription: 'วิเคราะห์โครงร่างเบื้องต้นจากข้อมูลร้านและรูปที่แนบ (โหมดร่างอัตโนมัติ)',
+      colorPalette: 'โทนสีตามรูปสินค้าต้นฉบับของร้าน',
+      sizeProportion: storeInfo.sizeVolume || 'ตามสัดส่วนจริงของบรรจุภัณฑ์',
+      labelLayout: 'คงฉลากด้านหน้าและตำแหน่งข้อความตามรูปต้นฉบับ',
+      logoDetails: storeInfo.brandName || 'โลโก้ตามสินค้าจริง',
+      visibleText: storeInfo.productName || 'ชื่อสินค้าและรายละเอียดตามฉลากจริง',
+      textureCues: storeInfo.ingredientsOrTexture || 'เนื้อสัมผัสตามข้อมูลร้านระบุ',
+      verifiedSummary: `${storeInfo.productName || 'ผลิตภัณฑ์สกินแคร์'} — ${storeInfo.verifiedHighlights || 'ใช้ข้อมูลจริงจากร้าน'}`,
+      analyzedImageCount: images.length,
+    };
+    const draftScripts = buildDraftScriptPackage(storeInfo, settings.durationSec);
+    setAnalysis(localAnalysis);
+    setScripts(draftScripts);
+    setScenePrompts(buildScenePrompts(settings, storeInfo, localAnalysis, draftScripts));
+    setPostCopy(buildDefaultPostCopy(storeInfo, settings));
+    setCaptions(buildDraftCaptionPackage(storeInfo));
+    setPresenterConfig((prev) => ({
+      ...prev,
+      promptText: buildDefaultPresenterPrompt(prev, localAnalysis, storeInfo),
+    }));
+    setAnalyzeError(null);
+    markStepDone(1);
   };
 
   const handleResetProject = () => {
@@ -645,6 +668,7 @@ export default function App() {
             isAnalyzing={isAnalyzing}
             analyzeError={analyzeError}
             onAnalyzeProduct={handleAnalyzeProduct}
+            onUseOfflineDraft={handleUseLocalDraftFallback}
             onNextStep={() => goToStep(2)}
           />
         )}
