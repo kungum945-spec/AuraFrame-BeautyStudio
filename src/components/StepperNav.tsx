@@ -12,7 +12,7 @@ export const WORKFLOW_STEPS: StepDefinition[] = [
   { id: 2, shortTitle: '02. พรีเซนเตอร์ AI', fullTitle: '02. Prompt พรีเซนเตอร์ AI ชาย/หญิง อายุ 20 ปี' },
   { id: 3, shortTitle: '03. Hook & บทพูด', fullTitle: '03. Hook 3 วิ & บทพูดไม่เกิน 10 วิ/ฉาก (เปิดลบ-ปิดบวก)' },
   { id: 4, shortTitle: '04. ASMR & ฉาก', fullTitle: '04. ASMR & Prompt วิดีโอทีละฉาก (ล็อกความตรงปก)' },
-  { id: 5, shortTitle: '05. ภาพโพสต์ขาย', fullTitle: '05. ชุดภาพโพสต์ขายสินค้ามินิมอล + สาธิตสินค้า' },
+  { id: 5, shortTitle: '05. ภาพโพสขาย', fullTitle: '05. Prompt ชุดภาพโพสขายสินค้า (ขนาดภาพ & หน้านางแบบ 4 แบบ)' },
   { id: 6, shortTitle: '06. แคปชั่น & แฮชแท็ก', fullTitle: '06. แคปชั่นและแฮชแท็ก TikTok Shop & Shopee' },
   { id: 7, shortTitle: '07. ตรวจคลิป 720p+', fullTitle: '07. นำเข้าคลิปวิดีโอเพื่อตรวจสอบความตรงปก & 720p+' },
 ];

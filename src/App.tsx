@@ -16,6 +16,7 @@ import type {
   DemoStyleOption,
   APLCodeState,
   CaptionPackage,
+  ModelFaceOptionId,
   PostAspectRatio,
   PostCardCopy,
   PresenterConfig,
@@ -29,6 +30,7 @@ import type {
   WizardStepId,
 } from './types/studio';
 import {
+  buildCatchyMainHighlight,
   buildDefaultPostCopy,
   buildDefaultPresenterPrompt,
   buildDraftCaptionPackage,
@@ -66,12 +68,12 @@ const DEMO_IMAGES: ProductImageItem[] = [
 const INITIAL_STORE_INFO: StoreProductInfo = {
   productUrl: '',
   productName: 'Lumina Hydrating Serum',
-  brandName: 'SOLSTICE BOTANICALS',
+  brandName: '',
   category: 'เซรั่มบำรุงผิวหน้า',
-  sizeVolume: '30 ml',
+  sizeVolume: '',
   verifiedHighlights: 'ช่วยเติมความชุ่มชื้นให้ผิวดูอิ่มน้ำ ผิวแลดูเรียบเนียนสบายผิว ไม่เหนียวเหนอะหนะ',
-  ingredientsOrTexture: 'เนื้อเซรั่มใสสีทองอ่อน บางเบา เกลี่ยง่าย ซึมไว',
-  howToUse: 'หยด 2-3 หยด ลูบไล้ทั่วใบหน้าและลำคอ เช้า-เย็น',
+  ingredientsOrTexture: '',
+  howToUse: '',
   storePrice: '',
   storePromo: '',
 };
@@ -135,8 +137,7 @@ export default function App() {
   );
 
   const [postAspect, setPostAspect] = useState<PostAspectRatio>('4:5');
-  const [heroCustomImage, setHeroCustomImage] = useState<ProductImageItem | null>(null);
-  const [demoCustomImage, setDemoCustomImage] = useState<ProductImageItem | null>(null);
+  const [selectedFaceOption, setSelectedFaceOption] = useState<ModelFaceOptionId>('dewy-glass');
   const [postCopy, setPostCopy] = useState<PostCardCopy>(() =>
     buildDefaultPostCopy(INITIAL_STORE_INFO, INITIAL_SETTINGS)
   );
@@ -394,10 +395,14 @@ export default function App() {
 
       if (raw.postCopy) {
         const rawShortHeadline = sanitizeComplianceText(raw.postCopy.heroHeadline || '', mergedStoreInfo);
+        const rawCatchySubline = sanitizeComplianceText(
+          raw.postCopy.heroSubline || buildCatchyMainHighlight(mergedStoreInfo),
+          mergedStoreInfo
+        );
         setPostCopy({
-          heroEyebrow: raw.postCopy.heroEyebrow || `${mergedStoreInfo.brandName} · ${mergedStoreInfo.sizeVolume}`,
+          heroEyebrow: mergedStoreInfo.productName || raw.postCopy.heroEyebrow || 'Skincare Studio',
           heroHeadline: condenseToShortHighlight(rawShortHeadline, 3),
-          heroSubline: sanitizeComplianceText(raw.postCopy.heroSubline || mergedStoreInfo.productName, mergedStoreInfo),
+          heroSubline: rawCatchySubline,
           demoHeadline: sanitizeComplianceText(raw.postCopy.demoHeadline || '', mergedStoreInfo),
           demoSteps: Array.isArray(raw.postCopy.demoSteps)
             ? raw.postCopy.demoSteps.map((st: string) => sanitizeComplianceText(st, mergedStoreInfo))
@@ -475,8 +480,6 @@ export default function App() {
     };
     setStoreInfo(blankStore);
     setImages([]);
-    setHeroCustomImage(null);
-    setDemoCustomImage(null);
     setAnalysis(null);
     setAnalyzeError(null);
     setVideoVerifyResult(null);
@@ -713,16 +716,8 @@ export default function App() {
           <Step5ProductPostPack
             postAspect={postAspect}
             onChangePostAspect={setPostAspect}
-            postCopy={postCopy}
-            onChangePostCopy={setPostCopy}
-            images={images}
-            storeInfo={storeInfo}
-            settings={settings}
-            analysis={analysis}
-            heroCustomImage={heroCustomImage}
-            onChangeHeroCustomImage={setHeroCustomImage}
-            demoCustomImage={demoCustomImage}
-            onChangeDemoCustomImage={setDemoCustomImage}
+            selectedFaceOption={selectedFaceOption}
+            onChangeSelectedFaceOption={setSelectedFaceOption}
             onPrevStep={() => goToStep(4)}
             onNextStep={() => goToStep(6)}
           />

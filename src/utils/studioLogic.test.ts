@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  buildCatchyMainHighlight,
   buildDefaultPostCopy,
   buildDraftCaptionPackage,
   buildDraftScriptPackage,
   buildRealUsageImagePrompt,
+  buildSalePostGridPrompt,
   buildScenePrompts,
   checkVideoResolutionPass,
   clampProductImages,
@@ -19,6 +21,7 @@ import {
   loadAplCodeFromStorage,
   MANDATORY_FIDELITY_CLAUSE_TH,
   MAX_PRODUCT_IMAGES,
+  MODEL_FACE_PROMPT_OPTIONS,
   sanitizeComplianceText,
   saveAplCodeToStorage,
   validateCompliance,
@@ -192,3 +195,43 @@ test('extractProductUrl extracts clean URL from Shopee/TikTok share text', () =>
   );
   assert.equal(extractProductUrl('   '), '');
 });
+
+test('buildCatchyMainHighlight and buildDefaultPostCopy produce concise top headline and 2-3 word badges', () => {
+  const catchy = buildCatchyMainHighlight(baseStore);
+  assert.ok(catchy.length > 0 && catchy.length <= 44);
+  assert.equal(catchy.includes('100%'), false);
+  assert.equal(catchy.endsWith(' ผิว'), false);
+
+  const longDemoStore: StoreProductInfo = {
+    ...baseStore,
+    verifiedHighlights: 'ช่วยเติมความชุ่มชื้นให้ผิวดูอิ่มน้ำ ผิวแลดูเรียบเนียนสบายผิว ไม่เหนียวเหนอะหนะ',
+  };
+  assert.equal(buildCatchyMainHighlight(longDemoStore), 'ช่วยเติมความชุ่มชื้นให้ผิวดูอิ่มน้ำ');
+
+  const copy = buildDefaultPostCopy(baseStore, baseSettings);
+  assert.equal(copy.heroEyebrow, baseStore.productName);
+  assert.equal(copy.heroSubline, catchy);
+  const words = copy.heroHeadline.split('·').map((s) => s.trim()).filter(Boolean);
+  assert.ok(words.length >= 2 && words.length <= 3);
+});
+
+test('sale post grid prompt includes aspect size, 4-panel structure, and each of 4 model face options', () => {
+  assert.equal(MODEL_FACE_PROMPT_OPTIONS.length, 4);
+
+  const p1 = buildSalePostGridPrompt('4:5', 'dewy-glass');
+  assert.ok(p1.includes('4:5'));
+  assert.ok(p1.includes('แบ่งองค์ประกอบเป็น 4 ช่องเท่าๆ กันแบบไร้เส้นคั่น'));
+  assert.ok(p1.includes('มีนางแบบหน้าขาวใส ฉ่ำโกลว์ Dewy Glass Skin'));
+
+  const p2 = buildSalePostGridPrompt('1:1', 'natural-eye');
+  assert.ok(p2.includes('1:1'));
+  assert.ok(p2.includes('มีนางแบบเห็นใบหน้าชัดเจนสบตากล้องเป็นธรรมชาติ'));
+
+  const p3 = buildSalePostGridPrompt('9:16', 'bright-real');
+  assert.ok(p3.includes('9:16'));
+  assert.ok(p3.includes('มีนางแบบผิวพรรณดี ขาวกระจ่างใส สมจริงดุจคนจริง'));
+
+  const p4 = buildSalePostGridPrompt('4:5', 'real-texture');
+  assert.ok(p4.includes('มีนางแบบผิวละเอียด Texture ผิวจริงไม่เบลอพลาสติก'));
+});
+

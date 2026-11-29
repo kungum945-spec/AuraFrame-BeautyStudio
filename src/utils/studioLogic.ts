@@ -3,6 +3,8 @@ import type {
   CaptionPackage,
   ClipStyleOption,
   DemoStyleOption,
+  ModelFaceOptionId,
+  PostAspectRatio,
   PostCardCopy,
   PresenterConfig,
   PresenterGender,
@@ -643,12 +645,52 @@ export function condenseToShortHighlight(text: string, maxItems = 3): string {
   return clauses.slice(0, targetCount).join(' · ') || 'ชุ่มชื้น · สบายผิว';
 }
 
+export function buildCatchyMainHighlight(storeInfo: StoreProductInfo): string {
+  const raw = sanitizeComplianceText(
+    storeInfo.verifiedHighlights.trim() || '',
+    storeInfo
+  )
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!raw) {
+    return 'เผยผิวชุ่มชื้นอิ่มน้ำ สบายผิวตลอดวัน';
+  }
+  const clauses = raw
+    .split(/[,|\n]+|\s+/)
+    .map((c) => c.trim())
+    .filter(Boolean);
+
+  if (clauses.length === 0) {
+    return 'เผยผิวชุ่มชื้นอิ่มน้ำ สบายผิวตลอดวัน';
+  }
+
+  let acc = clauses[0];
+  if (acc.length > 44 && typeof Intl !== 'undefined' && 'Segmenter' in Intl) {
+    const segmenter = new Intl.Segmenter('th', { granularity: 'word' });
+    let trimmed = '';
+    for (const seg of segmenter.segment(acc)) {
+      if ((trimmed + seg.segment).length > 42) break;
+      trimmed += seg.segment;
+    }
+    return trimmed.trim() || acc.slice(0, 42);
+  }
+
+  for (let i = 1; i < clauses.length; i++) {
+    const candidate = `${acc} ${clauses[i]}`;
+    if (candidate.length <= 42) {
+      acc = candidate;
+    } else {
+      break;
+    }
+  }
+  return acc;
+}
+
 export function buildDefaultPostCopy(
   storeInfo: StoreProductInfo,
   settings: StudioSettings
 ): PostCardCopy {
   const name = storeInfo.productName.trim() || 'Lumina Hydrating Serum';
-  const brand = storeInfo.brandName.trim() || 'BOTANICAL STUDIO';
   const highlight =
     storeInfo.verifiedHighlights.trim().split(/[,\n]/)[0]?.trim() ||
     'ชุ่มชื้น อิ่มน้ำ สบายผิว';
@@ -656,13 +698,14 @@ export function buildDefaultPostCopy(
     sanitizeComplianceText(highlight, storeInfo),
     3
   );
+  const catchyMainHeader = buildCatchyMainHighlight(storeInfo);
   const howToUse =
     storeInfo.howToUse.trim() || 'ลูบไล้เบาๆ เช้า-เย็น หลังทำความสะอาดผิว';
 
   return {
-    heroEyebrow: `${brand.toUpperCase()} · ${storeInfo.sizeVolume.trim() || 'SKINCARE'}`,
+    heroEyebrow: name,
     heroHeadline: shortMinimalHook,
-    heroSubline: name,
+    heroSubline: catchyMainHeader,
     demoHeadline: `${name} · ${settings.demoStyle.split('(')[0].trim()}`,
     demoSteps: [
       `1. เตรียมผิวให้สะอาดก่อนใช้ ${name}`,
@@ -672,7 +715,7 @@ export function buildDefaultPostCopy(
     demoNote:
       storeInfo.storePrice.trim() || storeInfo.storePromo.trim()
         ? [storeInfo.storePrice.trim(), storeInfo.storePromo.trim()].filter(Boolean).join(' · ')
-        : 'รายละเอียดและราคาตามหน้าสินค้าของร้านค้า',
+        : 'รายละเอียดและโปรโมชั่นตามหน้าสินค้าของร้านค้า',
   };
 }
 
@@ -720,3 +763,69 @@ export function extractProductUrl(rawInput: string): string {
   return trimmed;
 }
 
+export interface ModelFacePromptOption {
+  id: ModelFaceOptionId;
+  number: 1 | 2 | 3 | 4;
+  label: string;
+  description: string;
+  promptClause: string;
+}
+
+export const MODEL_FACE_PROMPT_OPTIONS: ModelFacePromptOption[] = [
+  {
+    id: 'dewy-glass',
+    number: 1,
+    label: 'แบบที่ 1: หน้าขาวใส ฉ่ำโกลว์ (Dewy Glass Skin)',
+    description: 'นางแบบผิวขาวใสฉ่ำโกลว์สไตล์ Dewy Glass Skin',
+    promptClause: 'มีนางแบบหน้าขาวใส ฉ่ำโกลว์ Dewy Glass Skin',
+  },
+  {
+    id: 'natural-eye',
+    number: 2,
+    label: 'แบบที่ 2: เห็นใบหน้าชัดเจน สบตากล้องเป็นธรรมชาติ',
+    description: 'โฟกัสใบหน้าชัดเจนเป็นธรรมชาติ สบตากล้องอย่างจริงใจ',
+    promptClause: 'มีนางแบบเห็นใบหน้าชัดเจนสบตากล้องเป็นธรรมชาติ',
+  },
+  {
+    id: 'bright-real',
+    number: 3,
+    label: 'แบบที่ 3: ผิวพรรณดี ขาวกระจ่างใส สมจริงดุจคนจริง',
+    description: 'นางแบบผิวพรรณดี ขาวกระจ่างใส สมจริงดุจคนจริง',
+    promptClause: 'มีนางแบบผิวพรรณดี ขาวกระจ่างใส สมจริงดุจคนจริง',
+  },
+  {
+    id: 'real-texture',
+    number: 4,
+    label: 'แบบที่ 4: ผิวละเอียด Texture ผิวจริง ไม่เบลอพลาสติก',
+    description: 'คงรายละเอียดผิวจริงมี Texture ชัดเจน ไม่เบลอจนดูเป็นพลาสติก',
+    promptClause: 'มีนางแบบผิวละเอียด Texture ผิวจริงไม่เบลอพลาสติก',
+  },
+];
+
+export function buildSalePostGridPrompt(
+  postAspect: PostAspectRatio,
+  faceOptionId: ModelFaceOptionId
+): string {
+  const selected =
+    MODEL_FACE_PROMPT_OPTIONS.find((opt) => opt.id === faceOptionId) ??
+    MODEL_FACE_PROMPT_OPTIONS[0];
+
+  return [
+    `Prompt สร้างภาพโพสขายสินค้า (ขนาด ${postAspect})`,
+    '',
+    'ใช้ภาพอ้างอิงสินค้าเป็นต้นฉบับหลัก สร้างภาพรีวิวสินค้าสไตล์มินิมอลแบบภาพถ่ายสมจริง แบ่งองค์ประกอบเป็น 4 ช่องเท่าๆ กันแบบไร้เส้นคั่น แต่ละช่องเป็นภาพคนละมุม ได้แก่',
+    '',
+    '1. ภาพเปิดตัวสินค้าเต็มชิ้น ดึงดูดสายตา',
+    '2. ภาพระยะใกล้ แสดงวัสดุและรายละเอียดจริง',
+    '3. ภาพสินค้าในบริบทการใช้งานจริง โดยมีคนหรือมือจริงๆ',
+    '4. ภาพจัดวางสินค้าอย่างสวยงาม เหมาะสำหรับโพสต์ขายออนไลน์',
+    '',
+    'ข้อความบนภาพ: ใส่ข้อความภาษาไทยสั้นๆ ลายมือเป็นธรรมชาติ 1 ข้อความต่อช่อง อ่านง่าย สะกดถูกต้อง สีข้อความเข้ากับสินค้า ไม่บดบังตัวสินค้า และไม่ใส่ข้อความมากเกินไป',
+    '',
+    'สไตล์ภาพ: Realistic มินิมอล Photography, Natural Lighting, Authentic Everyday Lifestyle, High Detail, Realistic Texture, Clean Composition, Commercial Product Photography',
+    '',
+    `ขนาดสัดส่วนภาพ: ${postAspect}`,
+    '',
+    `ข้อกำหนดสำคัญ: รักษารูปทรง สี โลโก้ ฉลาก บรรจุภัณฑ์ และรายละเอียดของสินค้าตามภาพอ้างอิง ห้ามเปลี่ยนดีไซน์ ห้ามเพิ่มอุปกรณ์ที่ไม่มีจริง ห้ามสร้างคำกล่าวอ้างสรรพคุณเกินจริง ไม่มีลายน้ำ ไม่มีข้อความภาษาอังกฤษที่ไม่จำเป็น ${selected.promptClause} และไม่มีเส้นแบ่งระหว่างช่อง`,
+  ].join('\n');
+}

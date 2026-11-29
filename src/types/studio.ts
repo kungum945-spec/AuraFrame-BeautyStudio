@@ -2,6 +2,7 @@ export type VideoAspectRatio = '9:16' | '1:1' | '16:9';
 export type VideoResolution = '720p' | '1080p';
 export type VideoDurationSec = 10 | 20;
 export type PostAspectRatio = '4:5' | '1:1' | '9:16';
+export type ModelFaceOptionId = 'dewy-glass' | 'natural-eye' | 'bright-real' | 'real-texture';
 export type TargetPlatform = 'TikTok Shop & Shopee' | 'TikTok Shop' | 'Shopee';
 
 export type ClipStyleOption =

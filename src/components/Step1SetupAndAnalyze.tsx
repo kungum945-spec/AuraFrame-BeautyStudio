@@ -4,7 +4,6 @@ import {
   CheckCircle2,
   ImagePlus,
   KeyRound,
-  Link2,
   Loader2,
   Sparkles,
   Trash2,
@@ -383,74 +382,21 @@ export function Step1SetupAndAnalyze({
           <div className="space-y-4 pt-2 border-t border-[#E7E2DC]">
             <div>
               <label
-                htmlFor="product-url-input"
-                className="flex items-center gap-1.5 text-xs font-semibold text-[#57534E] mb-1"
+                htmlFor="product-name-input"
+                className="block text-xs font-semibold text-[#57534E] mb-1"
               >
-                <Link2 className="w-3.5 h-3.5 text-[#9D3B4F]" aria-hidden="true" />
-                <span>ลิงก์สินค้า (TikTok Shop / Shopee / เว็บไซต์แบรนด์ — AI อ่านข้อมูลให้อัตโนมัติ)</span>
+                ชื่อสินค้า (ตามหน้าปก/ร้านค้า)
               </label>
               <input
-                id="product-url-input"
+                id="product-name-input"
                 type="text"
-                value={storeInfo.productUrl}
+                value={storeInfo.productName}
                 onChange={(e) =>
-                  onChangeStoreInfo({ ...storeInfo, productUrl: e.target.value })
+                  onChangeStoreInfo({ ...storeInfo, productName: e.target.value })
                 }
-                placeholder="วางลิงก์สินค้า เช่น https://shop.example.com/product/..."
-                className="w-full rounded-lg border border-[#D6CEC5] bg-[#FAF9F7] px-3 py-2 text-sm text-[#1C1917] focus:border-[#9D3B4F] focus:outline-none"
+                placeholder="เช่น Lumina Hydrating Serum"
+                className="w-full rounded-lg border border-[#D6CEC5] px-3 py-2 text-sm text-[#1C1917] focus:border-[#9D3B4F] focus:outline-none"
               />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="sm:col-span-2">
-                <label
-                  htmlFor="product-name-input"
-                  className="block text-xs font-semibold text-[#57534E] mb-1"
-                >
-                  ชื่อสินค้า (ตามหน้าปก/ร้านค้า)
-                </label>
-                <input
-                  id="product-name-input"
-                  type="text"
-                  value={storeInfo.productName}
-                  onChange={(e) =>
-                    onChangeStoreInfo({ ...storeInfo, productName: e.target.value })
-                  }
-                  placeholder="เช่น Lumina Hydrating Serum"
-                  className="w-full rounded-lg border border-[#D6CEC5] px-3 py-2 text-sm text-[#1C1917] focus:border-[#9D3B4F] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="brand-name-input"
-                  className="block text-xs font-semibold text-[#57534E] mb-1"
-                >
-                  แบรนด์ / ขนาด
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    id="brand-name-input"
-                    type="text"
-                    value={storeInfo.brandName}
-                    onChange={(e) =>
-                      onChangeStoreInfo({ ...storeInfo, brandName: e.target.value })
-                    }
-                    placeholder="แบรนด์"
-                    className="w-1/2 rounded-lg border border-[#D6CEC5] px-2.5 py-2 text-sm text-[#1C1917] focus:border-[#9D3B4F] focus:outline-none"
-                  />
-                  <input
-                    aria-label="ปริมาณหรือขนาดสินค้า"
-                    type="text"
-                    value={storeInfo.sizeVolume}
-                    onChange={(e) =>
-                      onChangeStoreInfo({ ...storeInfo, sizeVolume: e.target.value })
-                    }
-                    placeholder="30 ml"
-                    className="w-1/2 rounded-lg border border-[#D6CEC5] px-2.5 py-2 text-sm text-[#1C1917] focus:border-[#9D3B4F] focus:outline-none"
-                  />
-                </div>
-              </div>
             </div>
 
             <div>
@@ -472,84 +418,23 @@ export function Step1SetupAndAnalyze({
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label
-                  htmlFor="texture-input"
-                  className="block text-xs font-semibold text-[#57534E] mb-1"
-                >
-                  เนื้อสัมผัส / ส่วนผสมที่ร้านแจ้ง
-                </label>
-                <input
-                  id="texture-input"
-                  type="text"
-                  value={storeInfo.ingredientsOrTexture}
-                  onChange={(e) =>
-                    onChangeStoreInfo({ ...storeInfo, ingredientsOrTexture: e.target.value })
-                  }
-                  placeholder="เช่น เซรั่มเนื้อเจลใส บางเบา"
-                  className="w-full rounded-lg border border-[#D6CEC5] px-3 py-2 text-sm text-[#1C1917] focus:border-[#9D3B4F] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="how-to-use-input"
-                  className="block text-xs font-semibold text-[#57534E] mb-1"
-                >
-                  วิธีใช้จริงตามฉลาก
-                </label>
-                <input
-                  id="how-to-use-input"
-                  type="text"
-                  value={storeInfo.howToUse}
-                  onChange={(e) =>
-                    onChangeStoreInfo({ ...storeInfo, howToUse: e.target.value })
-                  }
-                  placeholder="เช่น หยด 2-3 หยด ทาเช้า-เย็น"
-                  className="w-full rounded-lg border border-[#D6CEC5] px-3 py-2 text-sm text-[#1C1917] focus:border-[#9D3B4F] focus:outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label
-                  htmlFor="store-price-input"
-                  className="block text-xs font-semibold text-[#57534E] mb-1"
-                >
-                  ราคาจากร้านค้า (เว้นว่างได้ · ระบบจะไม่ตั้งราคาเอง)
-                </label>
-                <input
-                  id="store-price-input"
-                  type="text"
-                  value={storeInfo.storePrice}
-                  onChange={(e) =>
-                    onChangeStoreInfo({ ...storeInfo, storePrice: e.target.value })
-                  }
-                  placeholder="ไม่ระบุ (จะไม่แสดงราคาในแคปชั่น)"
-                  className="w-full rounded-lg border border-[#D6CEC5] px-3 py-2 text-sm text-[#1C1917] focus:border-[#9D3B4F] focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="store-promo-input"
-                  className="block text-xs font-semibold text-[#57534E] mb-1"
-                >
-                  โปรโมชั่นจากร้านค้า (เว้นว่างได้)
-                </label>
-                <input
-                  id="store-promo-input"
-                  type="text"
-                  value={storeInfo.storePromo}
-                  onChange={(e) =>
-                    onChangeStoreInfo({ ...storeInfo, storePromo: e.target.value })
-                  }
-                  placeholder="เช่น ส่งฟรีเมื่อสั่งตามเงื่อนไขร้าน"
-                  className="w-full rounded-lg border border-[#D6CEC5] px-3 py-2 text-sm text-[#1C1917] focus:border-[#9D3B4F] focus:outline-none"
-                />
-              </div>
+            <div>
+              <label
+                htmlFor="store-promo-input"
+                className="block text-xs font-semibold text-[#57534E] mb-1"
+              >
+                โปรโมชั่นจากร้านค้า (เว้นว่างได้)
+              </label>
+              <input
+                id="store-promo-input"
+                type="text"
+                value={storeInfo.storePromo}
+                onChange={(e) =>
+                  onChangeStoreInfo({ ...storeInfo, storePromo: e.target.value })
+                }
+                placeholder="เช่น ส่งฟรีเมื่อสั่งตามเงื่อนไขร้าน"
+                className="w-full rounded-lg border border-[#D6CEC5] px-3 py-2 text-sm text-[#1C1917] focus:border-[#9D3B4F] focus:outline-none"
+              />
             </div>
           </div>
         </div>
@@ -643,12 +528,12 @@ export function Step1SetupAndAnalyze({
               {isAnalyzing ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                  <span>กำลังวิเคราะห์ข้อมูลจากลิงก์และรูปสินค้า...</span>
+                  <span>กำลังวิเคราะห์สินค้าจากรูปภาพอัตโนมัติ...</span>
                 </>
               ) : (
                 <>
                   <Sparkles className="w-4 h-4" aria-hidden="true" />
-                  <span>วิเคราะห์สินค้าจากลิงก์และรูปภาพอัตโนมัติ</span>
+                  <span>วิเคราะห์สินค้าจากรูปภาพอัตโนมัติ</span>
                 </>
               )}
             </button>
@@ -710,16 +595,10 @@ export function Step1SetupAndAnalyze({
                     {analysis.labelLayout} · {analysis.logoDetails}
                   </dd>
                 </div>
-                <div className="grid grid-cols-3 gap-2 py-1.5 border-b border-[#F3F0EC]">
+                <div className="grid grid-cols-3 gap-2 py-1.5">
                   <dt className="font-semibold text-[#57534E]">ตัวอักษรบนสินค้า</dt>
                   <dd className="col-span-2 text-[#1C1917]">{analysis.visibleText}</dd>
                 </div>
-                {analysis.sourceLinkSummary && (
-                  <div className="grid grid-cols-3 gap-2 py-1.5">
-                    <dt className="font-semibold text-[#57534E]">ข้อมูลจากลิงก์สินค้า</dt>
-                    <dd className="col-span-2 text-[#1C1917]">{analysis.sourceLinkSummary}</dd>
-                  </div>
-                )}
               </dl>
             </section>
           )}
